@@ -1,0 +1,94 @@
+---
+// Figma: case/section-heading — eyebrow + linha + título
+interface Props {
+  eyebrow?: string;
+  title: string;
+  align?: 'left' | 'right' | 'center';
+  level?: 'h1' | 'h2';
+}
+
+const { eyebrow, title, align = 'left', level = 'h2' } = Astro.props;
+const Heading = level;
+---
+
+<header class:list={['heading', `heading--${align}`]}>
+  {
+    eyebrow && (
+      <p class="heading__eyebrow label">
+        <span>{eyebrow}</span>
+        {align !== 'center' && <span class="heading__line" aria-hidden="true" />}
+      </p>
+    )
+  }
+  <Heading class="heading__title">{title}</Heading>
+</header>
+
+<style>
+  .heading {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .heading--right {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .heading--center {
+    align-items: center;
+    text-align: center;
+  }
+
+  .heading__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: var(--primary);
+  }
+
+  .heading--right .heading__eyebrow {
+    flex-direction: row-reverse;
+  }
+
+  .heading__line {
+    width: 40px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+
+  .heading__title {
+    max-width: 24ch;
+    font-family: var(--font-display);
+    font-weight: 200;
+    font-size: clamp(24px, 2.4vw, 30px);
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+    color: var(--on-surface-high);
+  }
+
+  .heading--center .heading__title {
+    max-width: 28ch;
+  }
+
+  /* Mobile: todos os títulos de seção centralizados */
+  @media (max-width: 900px) {
+    .heading {
+      align-items: center;
+      text-align: center;
+    }
+
+    .heading__eyebrow {
+      flex-direction: row;
+    }
+
+    .heading__line {
+      display: none;
+    }
+
+    .heading__title {
+      max-width: 28ch;
+    }
+  }
+</style>

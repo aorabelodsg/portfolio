@@ -1,0 +1,272 @@
+---
+// Figma: resume/timeline-item — período/local, trilho e conteúdo
+import Button from './Button.astro';
+import { getLang } from '../i18n';
+
+const en = getLang(Astro.url) === 'en';
+
+interface Props {
+  company: string;
+  role: string;
+  period: string;
+  meta: string;
+  description?: string;
+  highlights: string[];
+  caseHref?: string;
+}
+
+const { company, role, period, meta, description, highlights, caseHref } = Astro.props;
+// id estável para ligar o botão ao painel (aria-controls)
+const panelId = `job-${company
+  .toLowerCase()
+  .normalize('NFD')
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '')}`;
+---
+
+<li class="timeline-item">
+  <div class="timeline-item__when">
+    <p class="timeline-item__period">{period}</p>
+    <p class="timeline-item__meta">{meta}</p>
+  </div>
+  <div class="timeline-item__rail" aria-hidden="true">
+    <span class="timeline-item__dot"></span>
+    <span class="timeline-item__line"></span>
+  </div>
+  <div class="timeline-item__body">
+    <h3 class="timeline-item__company">{company}</h3>
+    <p class="timeline-item__role">{role}</p>
+    {description && <p class="timeline-item__description">{description}</p>}
+    {
+      highlights.length > 0 && (
+        <>
+          <button type="button" class="timeline-item__toggle" aria-expanded="false" aria-controls={panelId}>
+            <span class="timeline-item__toggle-label">{en ? 'Show details' : 'Ver detalhes'}</span>
+            <svg class="timeline-item__chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="timeline-item__panel" id={panelId}>
+            <div class="timeline-item__panel-inner">
+              <ul class="timeline-item__highlights">
+                {highlights.map((h) => <li>{h}</li>)}
+              </ul>
+            </div>
+          </div>
+        </>
+      )
+    }
+    {
+      caseHref && (
+        <div class="timeline-item__action">
+          <Button kind="stroke" icon="plus-square" href={caseHref}>{en ? 'See case study' : 'Ver case'}</Button>
+        </div>
+      )
+    }
+  </div>
+</li>
+
+<style>
+  .timeline-item__description {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--on-surface-low);
+  }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 200px 8px minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .timeline-item__when {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .timeline-item__period {
+    font-family: var(--font-label);
+    font-weight: 400;
+    font-size: 10px;
+    line-height: 1.4;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .timeline-item__meta {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--on-surface-low);
+  }
+
+  .timeline-item__rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 4px;
+  }
+
+  .timeline-item__dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin-top: 4px;
+    border-radius: 0;
+    background: var(--primary);
+  }
+
+  .timeline-item__line {
+    flex: 1;
+    width: 1px;
+    background: var(--hairline);
+  }
+
+  .timeline-item__body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 56px;
+  }
+
+  .timeline-item__company {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(18px, 1.7vw, 22px);
+    line-height: 1.3;
+    color: var(--on-surface-high);
+  }
+
+  .timeline-item__role {
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 24px;
+    color: var(--on-surface-high);
+  }
+
+  .timeline-item__highlights {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+  }
+
+  .timeline-item__highlights li {
+    position: relative;
+    padding-left: 22px;
+  }
+
+  .timeline-item__highlights li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 12px;
+    width: 10px;
+    height: 1px;
+    background: var(--primary);
+  }
+
+  .timeline-item__action {
+    margin-top: 8px;
+  }
+
+  /* Acordeon: o botão só aparece quando o JS liga o modo acordeon na timeline.
+     Sem JS e na impressão/PDF os bullets ficam sempre visíveis. */
+  .timeline-item__toggle {
+    display: none;
+    align-self: flex-start;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--primary);
+    font-family: var(--font-label);
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .timeline-item__toggle:hover .timeline-item__toggle-label {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .timeline-item__chevron {
+    transition: transform 0.25s ease;
+  }
+
+  .timeline-item__toggle[aria-expanded='true'] .timeline-item__chevron {
+    transform: rotate(180deg);
+  }
+
+  :global(.timeline[data-accordion]) .timeline-item__toggle {
+    display: inline-flex;
+  }
+
+  :global(.timeline[data-accordion]) .timeline-item__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 0.3s ease, visibility 0.3s;
+  }
+
+  :global(.timeline[data-accordion]) .timeline-item__panel.is-open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  .timeline-item__panel-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  :global(.timeline[data-accordion]) .timeline-item__panel.is-open .timeline-item__panel-inner {
+    padding-top: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .timeline-item__chevron,
+    :global(.timeline[data-accordion]) .timeline-item__panel {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .timeline-item__toggle {
+      display: none !important;
+    }
+
+    .timeline-item__panel {
+      display: block !important;
+      visibility: visible !important;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .timeline-item {
+      grid-template-columns: 8px minmax(0, 1fr);
+      column-gap: 20px;
+      row-gap: 12px;
+    }
+
+    .timeline-item__when {
+      grid-column: 2;
+    }
+
+    .timeline-item__rail {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+
+    .timeline-item__body {
+      grid-column: 2;
+      padding-bottom: 48px;
+    }
+  }
+</style>

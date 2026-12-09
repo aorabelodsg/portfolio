@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+__pycache__/
+*.py[cod]
+/Profile (2).pdf
+.DS_Store

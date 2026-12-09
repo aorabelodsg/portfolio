@@ -1,0 +1,83 @@
+---
+// Figma: lista em card ("Outras experiências", "Certificações") — título, apoio e data à direita
+interface Item {
+  title: string;
+  detail: string;
+  date?: string;
+}
+
+interface Props {
+  items: Item[];
+  style?: string;
+}
+
+const { items, style } = Astro.props;
+---
+
+<ul class="list-table" style={style}>
+  {
+    items.map((i) => (
+      <li class="list-table__row">
+        <div>
+          <p class="list-table__title">{i.title}</p>
+          <p class="list-table__detail">{i.detail}</p>
+        </div>
+        {i.date && <p class="list-table__date">{i.date}</p>}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .list-table {
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .list-table__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    padding: 16px 0;
+  }
+
+  .list-table__row + .list-table__row {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .list-table__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--on-surface-high);
+  }
+
+  .list-table__detail {
+    color: var(--on-surface-low);
+    font-size: 13px;
+    line-height: 24px;
+  }
+
+  .list-table__date {
+    flex: none;
+    font-family: var(--font-label);
+    font-weight: 400;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  @media (max-width: 640px) {
+    .list-table__row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 14px 0;
+    }
+  }
+</style>

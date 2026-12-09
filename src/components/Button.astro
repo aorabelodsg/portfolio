@@ -1,0 +1,81 @@
+---
+// Figma: Button — Kind=Fill/Stroke
+interface Props {
+  href?: string;
+  kind?: 'fill' | 'stroke';
+  icon?: string;
+  disabled?: boolean;
+  download?: boolean;
+  /** Abre em nova aba (links externos, ex.: WhatsApp). */
+  external?: boolean;
+}
+
+const { href, kind = 'fill', icon, disabled = false, download = false, external = false } = Astro.props;
+const Tag = href && !disabled ? 'a' : 'span';
+---
+
+<Tag
+  class:list={['btn', `btn--${kind}`, { 'btn--disabled': disabled }]}
+  href={href && !disabled ? href : undefined}
+  aria-disabled={disabled ? 'true' : undefined}
+  download={download && href && !disabled ? '' : undefined}
+  target={external && href && !disabled ? '_blank' : undefined}
+  rel={external && href && !disabled ? 'noopener' : undefined}
+>
+  {icon && <span class="btn__icon" style={`--icon: url(/icons/${icon}.svg)`} aria-hidden="true" />}
+  <slot />
+</Tag>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 0;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    line-height: normal;
+    white-space: nowrap;
+    transition: filter 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  /* O SVG vira máscara: o ícone sempre herda a cor do texto do botão */
+  .btn__icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    background-color: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+  }
+
+  .btn--fill {
+    padding: 13px 24px;
+    background: var(--primary);
+    color: var(--on-primary-high);
+  }
+
+  .btn--stroke {
+    padding: 10px 18px;
+    border: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+    color: var(--primary);
+  }
+
+  a.btn--fill:hover {
+    filter: brightness(1.1);
+  }
+
+  a.btn--stroke:hover {
+    border-color: var(--primary);
+    background: rgb(0 195 208 / 0.08);
+  }
+
+  .btn--disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+</style>

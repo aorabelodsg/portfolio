@@ -1,0 +1,50 @@
+---
+// Figma: case/stat-card (big number)
+interface Props {
+  value: string;
+  label: string;
+  description: string;
+}
+
+const { value, label, description } = Astro.props;
+---
+
+<article class="stat-card">
+  <p class="stat-card__value">{value}</p>
+  <h3 class="stat-card__label">{label}</h3>
+  <p class="stat-card__description">{description}</p>
+</article>
+
+<style>
+  .stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 20px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .stat-card__value {
+    margin-bottom: 6px;
+    font-family: var(--font-serif);
+    font-weight: 200;
+    font-size: clamp(32px, 3.2vw, 44px);
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    color: var(--primary);
+  }
+
+  .stat-card__label {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1.3;
+    color: var(--on-surface-high);
+  }
+
+  .stat-card__description {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--on-surface-low);
+  }
+</style>

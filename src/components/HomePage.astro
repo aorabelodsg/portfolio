@@ -1,0 +1,391 @@
+---
+// Figma: frame "Home" (1:113) — renderizada em PT (/) e EN (/en/)
+import { getCollection } from 'astro:content';
+import { getLang, localize } from '../i18n';
+import Base from '../layouts/Base.astro';
+import Nav from './Nav.astro';
+import Button from './Button.astro';
+import SectionHeading from './SectionHeading.astro';
+import ServiceCard from './ServiceCard.astro';
+import CaseRow from './CaseRow.astro';
+import ContactCta from './ContactCta.astro';
+import { Image } from 'astro:assets';
+import photo from '../assets/profile-bw-hd.jpg';
+
+const lang = getLang(Astro.url);
+const casesPt = (await getCollection('cases')).sort((a, b) => a.data.order - b.data.order);
+// na home em inglês, cada case usa o en.md quando existe
+const casesEn = lang === 'en' ? await getCollection('casesEn') : [];
+const cases = casesPt.map((pt) => casesEn.find((en) => en.id === pt.id) ?? pt);
+
+const copy = {
+  pt: {
+    title: 'Allan Rabelo | Senior Product Designer',
+    hello: 'Olá!',
+    iam: 'Sou',
+    lead: 'Senior Product Designer · UX/UI de ponta a ponta, do Product Discovery à implementação, em produtos desktop e mobile',
+    body: 'Há mais de 15 anos desenho produtos digitais complexos em mobilidade, fintech, SaaS de IA e agritech: da pesquisa com usuários e testes de usabilidade a protótipos, UI final e Design Systems, com IA Generativa no processo de design.',
+    seeCases: 'Ver estudos de caso',
+    aboutEyebrow: 'Sobre mim',
+    aboutTitle: 'Começo pelo problema. Termino no produto implementado.',
+    seeResume: 'Ver currículo',
+    about: [
+      'Sou Senior Product Designer com mais de 15 anos de experiência em produtos digitais complexos desktop e mobile, em mobilidade, fintech, SaaS de IA e agritech. Atuo como referência técnica em Design: conduzo o design de ponta a ponta, do Product Discovery e pesquisa com usuários até protótipos, UI final e acompanhamento da implementação com Engenharia, faço mentoria de designers e ajudo a elevar a maturidade de Design dos times.',
+      'Hoje sou Especialista em Product Design no Grupo Agromave, onde, como único designer, estruturo a área de Design do zero em parceria com Tecnologia: processos, diretrizes e uma biblioteca de componentes em MUI (React) com Design Tokens para as 6 marcas do grupo.',
+    ],
+    skills: [
+      {
+        icon: 'focus-target',
+        title: 'Discovery e\ndecisões com dados',
+        description: 'Entrevistas e dados de uso viram hipóteses antes de qualquer layout.',
+        value: '6 → 8',
+        label: 'NPS na Stilingue, com −15% de chamados',
+      },
+      {
+        icon: 'link',
+        title: 'Mobile e\njornadas complexas',
+        description: 'Primeira versão do app Carguero (iOS/Android), com onboarding para múltiplos perfis.',
+        value: '~100 mil',
+        label: 'caminhoneiros conectados, 500 mil+ viagens',
+      },
+      {
+        icon: 'puzzle-piece',
+        title: 'Design Systems\nem escala',
+        description: 'Orquestra, no BTG Pactual: 80+ componentes, Design Tokens, Light/Dark e WCAG.',
+        value: '−39%',
+        label: 'incidentes de interface; implementação em 2 sprints, não 4',
+      },
+      {
+        icon: 'cog',
+        title: 'IA Generativa no\nprocesso de design',
+        description: 'Para prototipar mais rápido, comparar alternativas e documentar bibliotecas.',
+        items: ['Claude', 'MCP', 'Figma Make', 'Cursor'],
+      },
+    ],
+    casesEyebrow: 'Meus trabalhos',
+    casesTitle: 'Estudos de caso',
+  },
+  en: {
+    title: 'Allan Rabelo | Senior Product Designer',
+    hello: 'Hi there!',
+    iam: "I'm",
+    lead: 'Senior Product Designer · End-to-end UX/UI, from Product Discovery to implementation, for desktop and mobile products',
+    body: 'For over 15 years I have designed complex digital products in mobility, fintech, AI SaaS and agritech: from user research and usability testing to prototypes, final UI and Design Systems, with Generative AI in the design workflow.',
+    seeCases: 'See case studies',
+    aboutEyebrow: 'About me',
+    aboutTitle: 'I start with the problem. I finish with the shipped product.',
+    seeResume: 'See résumé',
+    about: [
+      "I'm a Senior Product Designer with 15+ years of experience in complex desktop and mobile digital products across mobility, fintech, AI SaaS and agritech. I act as a technical reference in Design: I lead design end to end, from Product Discovery and user research to prototypes, final UI and implementation follow-through with Engineering, mentor designers and help teams raise their Design maturity.",
+      "Today I'm a Product Design Specialist at Grupo Agromave, where, as the sole designer, I'm building the Design function from scratch in partnership with Technology: processes, guidelines and an MUI (React) component library with Design Tokens for the group's 6 brands.",
+    ],
+    skills: [
+      {
+        icon: 'focus-target',
+        title: 'Discovery and\ndata-informed decisions',
+        description: 'Interviews and usage data become hypotheses before any layout.',
+        value: '6 → 8',
+        label: 'NPS at Stilingue, with 15% fewer tickets',
+      },
+      {
+        icon: 'link',
+        title: 'Mobile and\ncomplex journeys',
+        description: 'First version of the Carguero app (iOS/Android), with onboarding for multiple profiles.',
+        value: '~100k',
+        label: 'truck drivers connected, 500k+ trips',
+      },
+      {
+        icon: 'puzzle-piece',
+        title: 'Design Systems\nat scale',
+        description: 'Orquestra at BTG Pactual: 80+ components, Design Tokens, Light/Dark and WCAG.',
+        value: '−39%',
+        label: 'UI incidents; implementation in 2 sprints, not 4',
+      },
+      {
+        icon: 'cog',
+        title: 'Generative AI in\nthe design workflow',
+        description: 'To prototype faster, compare alternatives and document component libraries.',
+        items: ['Claude', 'MCP', 'Figma Make', 'Cursor'],
+      },
+    ],
+    casesEyebrow: 'My work',
+    casesTitle: 'Case studies',
+  },
+}[lang];
+---
+
+<Base title={copy.title} alternates={{ pt: '/', en: '/en/' }}>
+  <header id="home" class="top">
+    <Nav />
+    <div class="hero container">
+      <div class="hero__text">
+        <h1 class="hero__title">
+          <span class="hero__hello">{copy.hello}</span>
+          <span class="hero__name">{copy.iam} <strong>Allan Rabelo</strong></span>
+        </h1>
+        <div class="hero__description">
+          <p class="hero__lead">{copy.lead}</p>
+          <p class="hero__body">{copy.body}</p>
+        </div>
+        <Button href="#cases" icon="bag-alt">{copy.seeCases}</Button>
+      </div>
+      <div class="hero__picture">
+        <Image src={photo} alt="Allan Rabelo" widths={[320, 640, 1024, 1600, 2048]} sizes="(max-width: 900px) 240px, min(60vw, 100vh)" quality={90} loading="eager" fetchpriority="high" />
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="sobre" class="section surface-0">
+      <div class="container stack">
+        <div class="about">
+          <div class="about__intro">
+            <SectionHeading eyebrow={copy.aboutEyebrow} title={copy.aboutTitle} />
+            <div><Button kind="stroke" icon="bag-alt" href={localize('/curriculo/', lang)}>{copy.seeResume}</Button></div>
+          </div>
+          <div class="body-text">
+            {copy.about.map((p) => <p>{p}</p>)}
+          </div>
+        </div>
+        <div class="grid services" style="--cols: 4">
+          {copy.skills.map((s) => <ServiceCard {...s} />)}
+        </div>
+      </div>
+    </section>
+
+    <section id="cases" class="section surface-1">
+      <div class="container stack">
+        <SectionHeading eyebrow={copy.casesEyebrow} title={copy.casesTitle} />
+        <div class="cases">
+          {cases.map((entry, i) => <CaseRow entry={entry} index={i} />)}
+        </div>
+      </div>
+    </section>
+
+    <ContactCta id="contato" />
+  </main>
+</Base>
+
+<style>
+  /* Hero ocupa a viewport, mas com teto (--hero-max) para não sobrar vazio em telas altas:
+     tipografia, espaçamentos e foto escalam pela menor dimensão (largura ou altura). */
+  .top {
+    --hero-max: 720px;
+    --nav-pad: clamp(20px, 5vh, 40px);
+    --nav-h: calc(var(--nav-pad) + 34px);
+    --hero-h: calc(min(100vh, var(--hero-max)) - var(--nav-h));
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-height: min(100vh, var(--hero-max));
+    min-height: min(100svh, var(--hero-max));
+    overflow: hidden;
+    background:
+      /* fade na base: os brilhos terminam na cor da próxima seção, sem corte no fim do hero */
+      linear-gradient(180deg, transparent 70%, var(--surface-0) 100%),
+      radial-gradient(40% 50% at 0% 100%, color-mix(in srgb, var(--primary) 6%, transparent), transparent 70%),
+      linear-gradient(180deg, var(--surface-1) 0%, var(--surface-0) 100%);
+  }
+
+  @supports (height: 100svh) {
+    .top {
+      --hero-h: calc(min(100svh, var(--hero-max)) - var(--nav-h));
+    }
+  }
+
+  .top :global(.nav) {
+    padding-top: var(--nav-pad);
+  }
+
+  .hero {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .hero__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(16px, 3vh, 28px);
+    padding-block: clamp(20px, 5vh, 56px);
+    max-width: min(560px, 46vw);
+  }
+
+  /* Linha vertical na cor primária ao lado do nome (referência editorial) */
+  .hero__title {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-left: clamp(16px, 1.6vw, 24px);
+    border-left: 2px solid var(--primary);
+    font-family: var(--font-display);
+    font-weight: 200;
+    line-height: 1.15;
+  }
+
+  .hero__hello {
+    font-weight: 300;
+    font-size: clamp(15px, min(1.6vw, 2.6vh), 18px);
+    color: var(--on-surface-low);
+  }
+
+  .hero__name {
+    font-size: clamp(34px, min(5vw, 7.6vh), 68px);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: var(--on-surface-high);
+  }
+
+  .hero__name strong {
+    font-weight: 600;
+  }
+
+  .hero__description {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 1.4vh, 12px);
+    max-width: 480px;
+    margin-bottom: clamp(0px, 2vh, 16px);
+  }
+
+  .hero__lead {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(16px, min(1.4vw, 2.3vh), 18px);
+    line-height: 1.5;
+    color: var(--on-surface-high);
+  }
+
+  .hero__body {
+    font-size: clamp(13px, 2vh, 15px);
+    line-height: 1.75;
+    color: var(--on-surface-low);
+  }
+
+  /* Desktop: foto P&B quadrada sangrando à direita, da altura do hero (atrás do menu).
+     O fundo da foto é quase preto; a máscara dissolve as bordas esquerda e inferior no fundo da página. */
+  .hero__picture {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    aspect-ratio: 1;
+    max-width: 60vw;
+    pointer-events: none;
+    -webkit-mask-image:
+      linear-gradient(90deg, transparent 0%, #000 38%),
+      linear-gradient(0deg, transparent 0%, #000 22%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(90deg, transparent 0%, #000 38%),
+      linear-gradient(0deg, transparent 0%, #000 22%);
+    mask-composite: intersect;
+  }
+
+  .hero__picture img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+    filter: brightness(0.6) contrast(1.05) saturate(0.9);
+    /* o preto da foto é mais escuro que o fundo do site: 'lighten' deixa o fundo do site aparecer, sem retângulo visível */
+    mix-blend-mode: lighten;
+  }
+
+  .about {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 48px;
+  }
+
+  .about__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* 4 frentes: blocos leves, mais próximos entre si */
+  .services {
+    gap: 16px;
+  }
+
+  .cases {
+    display: flex;
+    flex-direction: column;
+    gap: 72px;
+  }
+
+  @media (max-width: 900px) {
+    .hero,
+    .about {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero {
+      gap: 0;
+      align-content: center;
+    }
+
+    /* Mobile: a mesma foto continua no fundo, ocupando o hero inteiro, com o texto por cima.
+       A máscara dissolve o topo (menu) e a base (próxima seção); a foto fica mais escura para o texto ler bem. */
+    /* Foto quadrada no topo, com largura limitada pela tela (não pela altura do hero),
+       para não ampliar demais em celulares altos nem em tablets. */
+    .hero__picture {
+      top: 0;
+      right: auto;
+      bottom: auto;
+      left: 50%;
+      width: min(80vw, 46svh, 480px);
+      max-width: none;
+      aspect-ratio: 1;
+      transform: translateX(-50%);
+      -webkit-mask-image:
+        linear-gradient(180deg, transparent 0%, #000 14%, #000 55%, transparent 100%),
+        linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(180deg, transparent 0%, #000 14%, #000 55%, transparent 100%),
+        linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+      mask-composite: intersect;
+    }
+
+    .hero__picture img {
+      object-position: 50% 30%;
+      filter: brightness(0.38) contrast(1.05) saturate(0.9);
+    }
+
+    .hero__title {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .hero__text {
+      max-width: none;
+    }
+
+    /* Mobile: conteúdo da home centralizado */
+    .hero__text {
+      align-items: center;
+      padding-top: clamp(16px, 3svh, 28px);
+      text-align: center;
+    }
+
+    .hero__description {
+      margin-inline: auto;
+    }
+
+    .about__intro {
+      align-items: center;
+    }
+
+    .about .body-text {
+      margin-inline: auto;
+      text-align: center;
+    }
+  }
+</style>

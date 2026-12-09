@@ -1,0 +1,437 @@
+---
+// Página de um case (Figma: frame "Cases | Orquestra - BTG Pactual" 1:211), usada em /cases/<slug>/ (PT)
+// e /en/cases/<slug>/ (EN). Seções opcionais conforme o conteúdo do case; a ordem vem de `sections`
+// no frontmatter (ou da ordem padrão abaixo).
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { cwd } from 'node:process';
+import { Image } from 'astro:assets';
+import { getEntry, type CollectionEntry } from 'astro:content';
+import { getLang, localize, useTranslations } from '../i18n';
+import ContactCta from './ContactCta.astro';
+import Base from '../layouts/Base.astro';
+import PageHero from './PageHero.astro';
+import SectionHeading from './SectionHeading.astro';
+import InfoCard from './InfoCard.astro';
+import StatCard from './StatCard.astro';
+import DecisionRow from './DecisionRow.astro';
+import ChartCard from './ChartCard.astro';
+import ProcessPhases from './ProcessPhases.astro';
+import BeforeAfter from './BeforeAfter.astro';
+import CaseCover from './CaseCover.astro';
+import RowsTable from './RowsTable.astro';
+
+interface Props {
+  entry: CollectionEntry<'cases'> | CollectionEntry<'casesEn'>;
+}
+
+const { entry } = Astro.props;
+const lang = getLang(Astro.url);
+const t = useTranslations(lang);
+
+// hreflang: o PT sempre existe; o EN só quando há en.md
+const hasEn = entry.collection === 'casesEn' || Boolean(await getEntry('casesEn', entry.id));
+const alternates = { pt: `/cases/${entry.id}/`, ...(hasEn ? { en: `/en/cases/${entry.id}/` } : {}) };
+
+const data = entry.data;
+
+// Prévia de compartilhamento: capa do card da home em 1200x627 (public/og/og-<slug>.jpg); sem o arquivo, vale a da home
+const ogFile = `/og/og-${entry.id}.jpg`;
+const og = existsSync(join(cwd(), 'public', ogFile))
+  ? { image: ogFile, imageAlt: data.coverAlt, imageWidth: 1200, imageHeight: 627, description: data.ogDescription, type: 'article' as const }
+  : { description: data.ogDescription, type: 'article' as const };
+const { title, summary, cover, coverDevice, coverAlt, order, period, hero } = data;
+
+type Key = NonNullable<typeof data.sections>[number];
+const DEFAULT_ORDER: Key[] = ['reach', 'challenge', 'role', 'discovery', 'process', 'exploration', 'comparison', 'decisions', 'styleguide', 'impact', 'results', 'mcp', 'learnings'];
+// superfície padrão de cada seção; se repetir a da seção anterior, alterna para não emendar dois blocos iguais
+const SURFACE: Record<Key, number> = { reach: 0, challenge: 2, role: 1, discovery: 2, process: 2, exploration: 1, comparison: 1, decisions: 0, styleguide: 1, impact: 1, results: 1, mcp: 0, learnings: 2 };
+const keys = (data.sections ?? DEFAULT_ORDER).filter((k) => data[k]);
+let prev = -1;
+const sections = keys.map((key) => {
+  let s = SURFACE[key];
+  if (s === prev) s = [0, 2, 1].find((x) => x !== prev)!;
+  prev = s;
+  return { key, surface: `surface-${s}` };
+});
+const { reach, challenge, role, discovery, process, exploration, comparison, decisions, styleguide, impact, results, mcp, learnings } = data;
+---
+
+<Base title={`${hero?.title ?? title} | Allan Rabelo`} description={summary} alternates={alternates} og={og}>
+  <PageHero
+    title={hero?.title ?? title}
+    subtitle={hero?.subtitle ?? summary}
+    tag={period}
+    backHref={localize('/#cases', lang)}
+    asideWidth="clamp(320px, 40vw, 500px)"
+    hideAsideOnMobile
+  >
+    {/* mesma capa e moldura das thumbs da home (variante = posição do case na lista) */}
+    <CaseCover
+      slot="aside"
+      cover={cover}
+      coverDevice={coverDevice}
+      alt={coverAlt}
+      variant={order - 1}
+      sizes="500px"
+      deviceSizes="582px"
+      loading="eager"
+    />
+  </PageHero>
+
+  <main>
+    {
+      sections.map(({ key, surface }) => {
+        if (key === 'reach' && reach)
+          return (
+            <section class:list={['section', surface]}>
+              <div class="container stack reach">
+                <div class="reach__head">
+                  <h2 class="reach__title">{reach.title}</h2>
+                  <p class="body-text">{reach.description}</p>
+                </div>
+                <div class="grid" style={`--cols: ${reach.stats.length === 4 ? 2 : 3}`}>
+                  {reach.stats.map((s) => <StatCard {...s} />)}
+                </div>
+              </div>
+            </section>
+          );
+
+        if (key === 'challenge' && challenge)
+          return (
+            <section class:list={['section', surface]}>
+              <div class="container stack challenge">
+                <SectionHeading eyebrow={challenge.eyebrow} title={challenge.title} />
+                <div class="body-text">{challenge.paragraphs.map((p) => <p>{p}</p>)}</div>
+              </div>
+            </section>
+          );
+
+        if (key === 'role' && role)
+          return (
+            <section class:list={['section', surface]}>
+              <div class="container stack">
+                <SectionHeading eyebrow={role.eyebrow} title={role.title} />
+                <div class="body-text">{role.paragraphs.map((p) => <p>{p}</p>)}</div>
+                <div class="grid" style="--cols: 4">
+                  {role.cards.map((c) => <InfoCard {...c} />)}
+                </div>
+              </div>
+            </section>
+          );
+
+        if (key === 'discovery' && discovery)
+          return (
+            <section class:list={['section', surface]}>
+              <div class="container stack">
+                <SectionHeading eyebrow={discovery.eyebrow} title={discovery.title} />
+                <p class="body-text">{discovery.intro}</p>
+                <div class="grid" style={`--cols: ${Math.min(discovery.methods.length, 4)}`}>
+                  {discovery.methods.map((c) => <InfoCard {...c} />)}
+                </div>
+                {discovery.image && (
+                  <figure class="figure">
+                    <Image src={discovery.image} alt={discovery.imageLabel ?? ''} widths={[800, 1600]} sizes="(max-width: 900px) 100vw, 1080px" />
+                    {discovery.imageLabel && <figcaption>{discovery.imageLabel}</figcaption>}
+                  </figure>
+                )}
+                <h3 class="label">{discovery.insightsTitle}</h3>
+                <RowsTable
+                  label={discovery.insightsTitle}
+                  headers={[t('case.insight'), t('case.found'), t('case.response')]}
+                  rows={discovery.insights.map((i) => [i.title, i.finding, i.response])}
+                />
+              </div>
+            </section>
+          );
+
+        if (key === 'process' && process)
+          return (
+            <section class:list={['section', surface]}>
+              <div class="container stack">
+                <SectionHeading eyebrow={process.eyebrow} title={process.title} />
+                <p class="body-text">{process.intro}</p>
+                <ProcessPhases phases={process.phases} />
+              </div>
+            </section>
+          );
+
+        if (key === 'exploration' && exploration)
+          return (
+            <section class:list={['section', surface]}>
+              <div class="container stack">
+                <SectionHeading eyebrow={exploration.eyebrow} title={exploration.title} />
+                <p class="body-text">{exploration.intro}</p>
+                <div class="decisions">
+                  {exploration.items.map((d, i) => <DecisionRow index={i + 1} reverse={i % 2 === 1} {...d} />)}
+                </div>
+                {exploration.discarded && exploration.discardedTitle && (
+                  <>
+                    <h3 class="label">{exploration.discardedTitle}</h3>
+                    <RowsTable
+                      label={exploration.discardedTitle}
+                      headers={[t('case.idea'), t('case.whyNot'), t('case.instead')]}
+                      rows={exploration.discarded.map((d) => [d.idea, d.why, d.instead])}
+                    />
+                  </>
+                )}
+              </div>
+            </section>
+          );
+
+        if (key === 'comparison' && comparison)
+          return (
+            <section class:list={['section', surface]}>
+              <div class="container stack">
+                <SectionHeading eyebrow={comparison.eyebrow} title={comparison.title} />
+                <p class="body-text">{comparison.intro}</p>
+                <BeforeAfter
+                  before={comparison.before}
+                  beforeLabel={comparison.beforeLabel}
+                  after={comparison.after}
+                  afterLabel={comparison.afterLabel}
+                  items={comparison.items}
+                />
+              </div>
+            </section>
+          );
+
+        if (key === 'decisions' && decisions)
+          return (
+            <section class:list={['section', surface]}>
+              <div class="container stack">
+                <SectionHeading eyebrow={decisions.eyebrow} title={decisions.title} />
+                <p class="body-text">{decisions.intro}</p>
+                <div class="decisions">
+                  {decisions.items.map((d, i) => <DecisionRow index={i + 1} reverse={i % 2 === 1} {...d} />)}
+                </div>
+              </div>
+            </section>
+          );
+
+        if (key === 'styleguide' && styleguide)
+          return (
+            <section class:list={['section', surface]}>
+              <div class="container stack">
+                <SectionHeading eyebrow={styleguide.eyebrow} title={styleguide.title} />
+                <p class="body-text">{styleguide.intro}</p>
+                <figure class="figure">
+                  <Image src={styleguide.image} alt={styleguide.imageLabel} widths={[800, 1600]} sizes="(max-width: 900px) 100vw, 1080px" />
+                  <figcaption>{styleguide.imageLabel}</figcaption>
+                </figure>
+                <div class="grid" style={`--cols: ${Math.min(styleguide.rationale.length, 4)}`}>
+                  {styleguide.rationale.map((r, i) => (
+                    <article class="learning">
+                      <p class="number">{String(i + 1).padStart(2, '0')}</p>
+                      <h3 class="learning__title">{r.title}</h3>
+                      <p class="body-text">{r.description}</p>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </section>
+          );
+
+        if (key === 'impact' && impact)
+          return (
+            <section class:list={['section', surface]}>
+              <div class="container stack">
+                <SectionHeading eyebrow={impact.eyebrow} title={impact.title} />
+                <p class="body-text">{impact.intro}</p>
+                <div class="grid" style="--cols: 3">
+                  {impact.direct.map((d, i) => (
+                    <article class="learning">
+                      <p class="number">{String(i + 1).padStart(2, '0')}</p>
+                      <h3 class="learning__title">{d.title}</h3>
+                      <p class="body-text">{d.description}</p>
+                    </article>
+                  ))}
+                </div>
+                <h3 class="label">{impact.indicatorsTitle}</h3>
+                <div class="grid" style="--cols: 3">
+                  {impact.stats.map((s) => <StatCard {...s} />)}
+                </div>
+                {impact.note && <p class="note">{impact.note}</p>}
+              </div>
+            </section>
+          );
+
+        if (key === 'results' && results)
+          return (
+            <section class:list={['section', surface]}>
+              <div class="container stack">
+                <SectionHeading eyebrow={results.eyebrow} title={results.title} />
+                <div class="body-text">{[results.intro].flat().map((p) => <p>{p}</p>)}</div>
+                <div class="grid" style={`--cols: ${Math.min(results.charts.length, 3)}`}>
+                  {results.charts.map((c) => <ChartCard {...c} baseline={results.baseline} current={results.current} />)}
+                </div>
+                {results.note && <p class="note">{results.note}</p>}
+              </div>
+            </section>
+          );
+
+        if (key === 'mcp' && mcp)
+          return (
+            <section class:list={['section', surface]}>
+              <div class="container stack">
+                <SectionHeading eyebrow={mcp.eyebrow} title={mcp.title} />
+                <p class="body-text">{mcp.intro}</p>
+                <div class="grid" style="--cols: 3">
+                  {mcp.cards.map((c) => <InfoCard {...c} />)}
+                </div>
+                <div class="mcp__columns">
+                  <div class="block">
+                    <h3 class="label">{t('case.myRole')}</h3>
+                    <p class="body-text">{mcp.role}</p>
+                  </div>
+                  <div class="block">
+                    <h3 class="label">{t('case.impacts')}</h3>
+                    <ul class="impacts">
+                      {mcp.impacts.map((i) => <li>{i}</li>)}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </section>
+          );
+
+        if (key === 'learnings' && learnings)
+          return (
+            <section class:list={['section', surface]}>
+              <div class="container stack">
+                <SectionHeading eyebrow={learnings.eyebrow} title={learnings.title} />
+                <div class="grid" style="--cols: 3">
+                  {learnings.items.map((l, i) => (
+                    <article class="learning">
+                      <p class="number">{String(i + 1).padStart(2, '0')}</p>
+                      <h3 class="learning__title">{l.title}</h3>
+                      <p class="body-text">{l.description}</p>
+                    </article>
+                  ))}
+                </div>
+                {learnings.next && (
+                  <div class="block">
+                    <h3 class="label">{learnings.next.title}</h3>
+                    <ul class="impacts">
+                      {learnings.next.items.map((i) => <li>{i}</li>)}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </section>
+          );
+
+        return null;
+      })
+    }
+
+    <ContactCta />
+  </main>
+</Base>
+
+<style>
+  .reach__head {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+  }
+
+  .reach__title {
+    font-family: var(--font-display);
+    font-weight: 200;
+    font-size: clamp(24px, 2.4vw, 30px);
+    line-height: 1.3;
+    color: var(--on-surface-high);
+  }
+
+  .challenge {
+    gap: 40px;
+  }
+
+  .decisions {
+    display: flex;
+    flex-direction: column;
+    gap: 80px;
+  }
+
+  .block {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .mcp__columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+  }
+
+  .impacts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+  }
+
+  .impacts li {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .impacts li::before {
+    content: '';
+    flex: none;
+    width: 10px;
+    height: 1px;
+    transform: translateY(-4px);
+    background: var(--primary);
+  }
+
+  .learning {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .learning__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--on-surface-high);
+  }
+
+  /* Quadros (descoberta, guia de estilo): imagem na largura do container, legenda discreta */
+  .figure {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+  }
+
+  .figure :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--hairline);
+    border-radius: 0;
+  }
+
+  .figure figcaption {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--on-surface-low);
+  }
+
+  @media (max-width: 900px) {
+    .mcp__columns {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+  }
+</style>

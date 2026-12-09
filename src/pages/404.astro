@@ -1,0 +1,18 @@
+---
+// Página 404 (o host serve dist/404.html para endereços inexistentes). Uma só página para os dois idiomas.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Button from '../components/Button.astro';
+---
+
+<Base title="Página não encontrada | Allan Rabelo">
+  <PageHero
+    title="Página não encontrada"
+    subtitle="O endereço pode ter mudado ou não existe mais. Page not found: this address may have changed or no longer exists."
+    tag="404"
+    backHref="/"
+  >
+    <Button href="/" icon="bag-alt">Ir para a home</Button>
+    <Button kind="stroke" href="/en/">English version</Button>
+  </PageHero>
+</Base>

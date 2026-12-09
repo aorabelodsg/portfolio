@@ -1,0 +1,156 @@
+---
+// Antes x depois: duas imagens lado a lado + tabela de problemas e melhorias por área.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { getLang, useTranslations } from '../i18n';
+
+interface Item {
+  area: string;
+  before: string;
+  after: string;
+}
+
+interface Props {
+  before: ImageMetadata;
+  beforeLabel: string;
+  after: ImageMetadata;
+  afterLabel: string;
+  items: Item[];
+}
+
+const { before, beforeLabel, after, afterLabel, items } = Astro.props;
+const t = useTranslations(getLang(Astro.url));
+---
+
+<div class="ba">
+  <div class="ba__media">
+    <figure>
+      <Image src={before} alt={beforeLabel} widths={[640, 1280]} sizes="(max-width: 900px) 100vw, 50vw" />
+      <figcaption><span class="label">{t('case.before')}</span>{beforeLabel}</figcaption>
+    </figure>
+    <figure>
+      <Image src={after} alt={afterLabel} widths={[640, 1280]} sizes="(max-width: 900px) 100vw, 50vw" />
+      <figcaption><span class="label ba__after">{t('case.after')}</span>{afterLabel}</figcaption>
+    </figure>
+  </div>
+
+  <div class="ba__table" role="table" aria-label={t('case.tableLabel')}>
+    <div class="ba__row ba__head" role="row">
+      <span class="label" role="columnheader">{t('case.area')}</span>
+      <span class="label" role="columnheader">{t('case.wasBad')}</span>
+      <span class="label" role="columnheader">{t('case.improved')}</span>
+    </div>
+    {
+      items.map((it) => (
+        <div class="ba__row" role="row">
+          <h3 class="ba__area" role="cell">{it.area}</h3>
+          <p class="ba__before" role="cell">{it.before}</p>
+          <p class="ba__improved" role="cell">{it.after}</p>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .ba {
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+  }
+
+  .ba__media {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  .ba__media figure {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+  }
+
+  .ba__media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--hairline);
+    border-radius: 0;
+  }
+
+  .ba__media figcaption {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--on-surface-low);
+  }
+
+  .ba__after {
+    color: var(--primary);
+  }
+
+  .ba__row {
+    display: grid;
+    grid-template-columns: 3fr 5fr 5fr;
+    gap: 32px;
+    padding: 20px 0;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .ba__head {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .ba__area {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--on-surface-high);
+  }
+
+  .ba__before,
+  .ba__improved {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .ba__before {
+    color: var(--on-surface-low);
+  }
+
+  .ba__improved {
+    color: var(--on-surface-high);
+  }
+
+  @media (max-width: 900px) {
+    .ba__media {
+      grid-template-columns: 1fr;
+    }
+
+    .ba__head {
+      display: none;
+    }
+
+    .ba__row {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .ba__before::before {
+      content: 'Antes: ';
+      font-weight: 600;
+    }
+
+    .ba__improved::before {
+      content: 'Depois: ';
+      font-weight: 600;
+      color: var(--primary);
+    }
+  }
+</style>

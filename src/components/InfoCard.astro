@@ -1,0 +1,56 @@
+---
+// Figma: case/info-card (block-item com ícone)
+interface Props {
+  icon: string;
+  title: string;
+  description: string;
+}
+
+const { icon, title, description } = Astro.props;
+---
+
+<article class="info-card">
+  <img class="info-card__icon" src={`/icons/${icon}.svg`} alt="" width="32" height="32" />
+  <h3 class="info-card__title">{title.split('\n').map((line, i) => (i > 0 ? [<br />, line] : line))}</h3>
+  <p class="info-card__description">{description}</p>
+</article>
+
+<style>
+  .info-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .info-card__icon {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 8px;
+    opacity: 0.9;
+  }
+
+  .info-card__title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.3;
+    color: var(--on-surface-high);
+    /* títulos em 2 linhas: a quebra vem do texto ("\n" vira <br>); min-height iguala os cards */
+    min-height: 2.6em;
+  }
+
+  .info-card__description {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--on-surface-low);
+  }
+
+  @media (max-width: 900px) {
+    .info-card {
+      align-items: center;
+      text-align: center;
+    }
+  }
+</style>

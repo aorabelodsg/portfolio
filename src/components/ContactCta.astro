@@ -1,0 +1,47 @@
+---
+// Seção "Entre em contato" — a mesma chamada curta no fim de todas as páginas (home, case, currículo).
+import { contact } from '../data/site';
+import { getLang, useTranslations } from '../i18n';
+import SectionHeading from './SectionHeading.astro';
+import Button from './Button.astro';
+
+interface Props {
+  /** Cor de fundo da seção, para alternar com a seção anterior. */
+  surface?: 'surface-0' | 'surface-1' | 'surface-2';
+  id?: string;
+}
+
+const { surface = 'surface-0', id } = Astro.props;
+const t = useTranslations(getLang(Astro.url));
+---
+
+<section id={id} class:list={['section', surface, 'no-print']}>
+  <div class="container cta">
+    <SectionHeading eyebrow={t('cta.eyebrow')} title={t('cta.title')} align="center" />
+    <p class="body-text">{t('cta.text')}</p>
+    <div class="cta__actions">
+      <Button href={`${contact.whatsapp}?text=${encodeURIComponent(t('cta.waText'))}`} icon="whatsapp" external>
+        {t('cta.whatsapp')}
+      </Button>
+      <Button kind="stroke" href={`mailto:${contact.email}`} icon="message">{t('cta.email')}</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    text-align: center;
+  }
+
+  /* Duas opções de contato lado a lado; quebram em linhas no mobile estreito */
+  .cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+</style>

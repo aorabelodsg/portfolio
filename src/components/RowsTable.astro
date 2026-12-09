@@ -1,0 +1,70 @@
+---
+// Tabela de 3 colunas em linhas (mesmo visual da tabela de BeforeAfter): primeira célula é o título da linha.
+// Usada em "insights" (o que encontrei → como respondi) e "ideias descartadas" (ideia → por quê → o que ficou).
+interface Props {
+  label: string;
+  headers: [string, string, string];
+  rows: [string, string, string][];
+}
+
+const { label, headers, rows } = Astro.props;
+---
+
+<div class="rows" role="table" aria-label={label}>
+  <div class="rows__row rows__head" role="row">
+    {headers.map((h) => <span class="label" role="columnheader">{h}</span>)}
+  </div>
+  {
+    rows.map(([a, b, c]) => (
+      <div class="rows__row" role="row">
+        <h3 class="rows__title" role="cell">{a}</h3>
+        <p class="rows__text" role="cell">{b}</p>
+        <p class="rows__text rows__text--strong" role="cell">{c}</p>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .rows__row {
+    display: grid;
+    grid-template-columns: 3fr 5fr 5fr;
+    gap: 32px;
+    padding: 20px 0;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .rows__head {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .rows__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--on-surface-high);
+  }
+
+  .rows__text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--on-surface-low);
+  }
+
+  .rows__text--strong {
+    color: var(--on-surface-medium);
+  }
+
+  @media (max-width: 900px) {
+    .rows__head {
+      display: none;
+    }
+
+    .rows__row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+  }
+</style>

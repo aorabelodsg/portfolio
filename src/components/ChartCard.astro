@@ -1,0 +1,226 @@
+---
+// Figma: case/chart-card — barras pareadas (base vs atual) por plataforma
+import { getLang, useTranslations } from '../i18n';
+interface Group {
+  label: string;
+  delta: number;
+  display: string;
+}
+
+interface Props {
+  title: string;
+  caption: string;
+  groups: Group[];
+  baseline: string;
+  current: string;
+}
+
+const { title, caption, groups, baseline, current } = Astro.props;
+const t = useTranslations(getLang(Astro.url));
+
+// A base ocupa metade da altura do gráfico, deixando espaço para crescimento de até +100%.
+const BASE = 50;
+const height = (delta: number) => Math.max(2, BASE * (1 + delta / 100));
+---
+
+<figure class="chart">
+  <figcaption class="chart__head">
+    <h3 class="chart__title">{title}</h3>
+    <p class="chart__caption">{caption}</p>
+  </figcaption>
+
+  <div class="chart__plot" aria-hidden="true">
+    {
+      groups.map((g) => (
+        <div class="chart__group">
+          <div class="chart__bars">
+            <div class="chart__col">
+              <span class="chart__value chart__value--base">{baseline}</span>
+              <span class="chart__bar chart__bar--base" style={`height:${BASE}%`} />
+              <span class="chart__tip">{g.label} · {baseline}: {t('chart.baseline')}</span>
+            </div>
+            <div class="chart__col">
+              <span class="chart__value">{g.display}</span>
+              <span class="chart__bar chart__bar--current" style={`height:${height(g.delta)}%`} />
+              <span class="chart__tip">
+                {g.label} · {current}: {g.display} vs {baseline}
+              </span>
+            </div>
+          </div>
+          <span class="chart__group-label">{g.label}</span>
+        </div>
+      ))
+    }
+  </div>
+
+  <ul class="chart__legend" aria-hidden="true">
+    <li><span class="chart__swatch chart__swatch--base" />{baseline}</li>
+    <li><span class="chart__swatch chart__swatch--current" />{current}</li>
+  </ul>
+
+  <div class="sr-only"><table>
+    <caption>{title}: {t('chart.changeFrom')} {baseline} {t('chart.to')} {current}</caption>
+    <thead>
+      <tr><th scope="col">{t('chart.platform')}</th><th scope="col">{t('chart.change')}</th></tr>
+    </thead>
+    <tbody>
+      {groups.map((g) => <tr><th scope="row">{g.label}</th><td>{g.display}</td></tr>)}
+    </tbody>
+  </table></div>
+</figure>
+
+<style>
+  .chart {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    margin: 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .chart__head {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .chart__title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.3;
+    color: var(--on-surface-high);
+  }
+
+  .chart__caption {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--on-surface-medium);
+  }
+
+  .chart__plot {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 48px;
+    height: 260px;
+  }
+
+  .chart__group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    height: 100%;
+  }
+
+  .chart__bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    flex: 1;
+    /* espaço para os rótulos acima das barras */
+    padding-top: 32px;
+  }
+
+  .chart__col {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    width: 56px;
+  }
+
+  .chart__bar {
+    width: 100%;
+    border-radius: 0;
+  }
+
+  .chart__bar--base {
+    background: var(--chart-baseline);
+  }
+
+  .chart__bar--current {
+    background: var(--primary);
+  }
+
+  .chart__value {
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 1;
+    color: var(--on-surface-high);
+    white-space: nowrap;
+  }
+
+  .chart__value--base {
+    font-weight: 400;
+    font-size: 14px;
+    color: var(--on-surface-low);
+  }
+
+  .chart__group-label {
+    font-family: var(--font-label);
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 1;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--on-surface-medium);
+  }
+
+  .chart__tip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    translate: -50% 0;
+    padding: 6px 10px;
+    border-radius: 0;
+    background: var(--surface-0);
+    color: var(--on-surface-high);
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+    pointer-events: none;
+    display: none;
+    z-index: 1;
+  }
+
+  .chart__col:hover .chart__tip {
+    display: block;
+  }
+
+  .chart__legend {
+    display: flex;
+    gap: 16px;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    line-height: 1;
+    color: var(--on-surface-low);
+  }
+
+  .chart__legend li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .chart__swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 0;
+  }
+
+  .chart__swatch--base {
+    background: var(--chart-baseline);
+  }
+
+  .chart__swatch--current {
+    background: var(--primary);
+  }
+</style>

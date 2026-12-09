@@ -1,0 +1,88 @@
+---
+import { contact } from '../data/site';
+import { getLang, useTranslations } from '../i18n';
+// Figma: Bottom Footer
+const year = new Date().getFullYear();
+const t = useTranslations(getLang(Astro.url));
+---
+
+<footer class="footer">
+  <div class="footer__inner container">
+    <p class="footer__copy">© {year} Allan Rabelo — {t('footer.rights')}</p>
+    <ul class="footer__social">
+      <li>
+        <a href={contact.linkedin} aria-label="LinkedIn" target="_blank" rel="noopener">
+          <img src="/icons/linkedin.svg" alt="" width="40" height="40" />
+        </a>
+      </li>
+      <li>
+        <a href={contact.whatsapp} aria-label={`WhatsApp ${contact.phone}`} target="_blank" rel="noopener">
+          <img class="footer__glyph" src="/icons/whatsapp.svg" alt="" width="40" height="40" />
+        </a>
+      </li>
+      <li>
+        <a href={contact.instagram} aria-label="Instagram" target="_blank" rel="noopener">
+          <img src="/icons/instagram.svg" alt="" width="40" height="40" />
+        </a>
+      </li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  /* o glifo do WhatsApp ocupa a caixa toda; os outros ícones têm ~3px de respiro */
+  .footer__glyph {
+    padding: 4px;
+  }
+
+  .footer {
+    border-top: 1px solid var(--hairline);
+    background: var(--surface-1);
+  }
+
+  .footer__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 24px;
+  }
+
+  .footer__copy {
+    font-family: var(--font-body);
+    font-weight: 300;
+    font-size: 12px;
+    line-height: 24px;
+    color: var(--on-surface-low);
+  }
+
+  /* flex: none: o copyright quebra linha, mas os ícones nunca encolhem */
+  .footer__social {
+    flex: none;
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 12px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer__social img {
+    display: block;
+    max-width: none;
+    width: 28px;
+    height: 28px;
+    opacity: 0.7;
+    transition: opacity 0.2s ease;
+  }
+
+  .footer__social a:hover img {
+    opacity: 1;
+  }
+
+  @media (max-width: 640px) {
+    .footer__inner {
+      flex-direction: column-reverse;
+      text-align: center;
+    }
+  }
+</style>

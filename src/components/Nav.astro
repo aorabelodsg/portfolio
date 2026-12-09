@@ -1,0 +1,118 @@
+---
+// Figma: Navigation (Logo + Navbar com .nav-items) + seletor de idioma
+import LangSwitch from './LangSwitch.astro';
+import { getLang, localize, useTranslations } from '../i18n';
+
+const lang = getLang(Astro.url);
+const t = useTranslations(lang);
+const items = [
+  { href: '/#home', label: t('nav.home') },
+  { href: '/#sobre', label: t('nav.about') },
+  { href: '/#cases', label: t('nav.cases') },
+  { href: '/#contato', label: t('nav.contact') },
+];
+---
+
+<nav class="nav container" aria-label={t('nav.label')}>
+  <a href={localize('/', lang)} class="nav__logo" aria-label="Allan Rabelo">
+    <img src="/icons/logo.svg" alt="" width="180" height="26" />
+  </a>
+  <div class="nav__right">
+    <ul class="nav__list">
+      {
+        items.map((item, i) => (
+          <li>
+            <a href={localize(item.href, lang)} class:list={['nav__item', { 'nav__item--active': i === 0 }]}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <span class="nav__divider" aria-hidden="true"></span>
+    <LangSwitch />
+  </div>
+</nav>
+
+<style>
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-top: 40px;
+  }
+
+  .nav__logo img {
+    width: 132px;
+    height: auto;
+  }
+
+  .nav__right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .nav__list {
+    display: flex;
+    gap: clamp(8px, 2vw, 28px);
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 8px 2px;
+    font-weight: 400;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--on-surface-medium);
+    white-space: nowrap;
+    transition: color 0.2s ease;
+  }
+
+  .nav__item::after {
+    content: '';
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: 2px;
+    height: 1px;
+    background: var(--primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+  }
+
+  .nav__item:hover,
+  .nav__item--active {
+    color: var(--on-surface-high);
+  }
+
+  .nav__item:hover::after,
+  .nav__item--active::after {
+    transform: scaleX(1);
+  }
+
+  .nav__divider {
+    width: 1px;
+    height: 16px;
+    background: var(--hairline);
+  }
+
+  @media (max-width: 900px) {
+    .nav {
+      padding-top: 24px;
+    }
+
+    .nav__list,
+    .nav__divider {
+      display: none;
+    }
+  }
+</style>

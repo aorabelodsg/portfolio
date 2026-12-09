@@ -1,0 +1,197 @@
+---
+// Seção de processo em fases (Double Diamond): diagrama em linhas retas + uma coluna por fase.
+import { getLang, useTranslations } from '../i18n';
+interface Phase {
+  diamond: string;
+  name: string;
+  mode: 'diverge' | 'converge';
+  summary: string;
+  activities: string[];
+  deliverable: string;
+}
+
+interface Props {
+  phases: Phase[];
+}
+
+const { phases } = Astro.props;
+const t = useTranslations(getLang(Astro.url));
+// Diamantes agrupados pelo rótulo (ex.: "Problema", "Solução"), na ordem em que aparecem.
+const diamonds = [...new Set(phases.map((p) => p.diamond))];
+const W = 1000;
+const H = 140;
+const dw = W / Math.max(diamonds.length, 1);
+---
+
+<div class="process">
+  <figure class="process__diagram" aria-hidden="true">
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+      {
+        diamonds.map((_, i) => {
+          const x0 = i * dw + 2;
+          const x1 = (i + 1) * dw - 2;
+          const xm = (x0 + x1) / 2;
+          return (
+            <g>
+              <polygon points={`${x0},${H / 2} ${xm},2 ${x1},${H / 2} ${xm},${H - 2}`} class="process__shape" />
+              <line x1={xm} y1="2" x2={xm} y2={H - 2} class="process__split" />
+            </g>
+          );
+        })
+      }
+    </svg>
+    <div class="process__diamond-labels" style={`--count: ${diamonds.length}`}>
+      {diamonds.map((d) => <span class="label">{d}</span>)}
+    </div>
+  </figure>
+
+  <ol class="process__phases" style={`--count: ${phases.length}`}>
+    {
+      phases.map((p, i) => (
+        <li class="phase">
+          <p class="phase__meta label">
+            <span class="number">{String(i + 1).padStart(2, '0')}</span>
+            <span>{p.mode === 'diverge' ? t('case.diverge') : t('case.converge')}</span>
+          </p>
+          <h3 class="phase__name">{p.name}</h3>
+          <p class="phase__summary">{p.summary}</p>
+          <ul class="phase__activities">
+            {p.activities.map((a) => <li>{a}</li>)}
+          </ul>
+          <p class="phase__deliverable">
+            <span class="label">{t('case.deliverable')}</span>
+            {p.deliverable}
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .process {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .process__diagram {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+  }
+
+  .process__diagram svg {
+    width: 100%;
+    height: 120px;
+    display: block;
+  }
+
+  .process__shape {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 1.5;
+    stroke-linejoin: miter;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .process__split {
+    stroke: var(--hairline);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .process__diamond-labels {
+    display: grid;
+    grid-template-columns: repeat(var(--count), 1fr);
+    text-align: center;
+  }
+
+  .process__phases {
+    display: grid;
+    grid-template-columns: repeat(var(--count), 1fr);
+    gap: 32px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .phase {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .phase__meta {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+  }
+
+  .phase__name {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 1.3;
+    color: var(--on-surface-high);
+  }
+
+  .phase__summary {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--on-surface-low);
+  }
+
+  .phase__activities {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .phase__activities li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .phase__activities li::before {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 1px;
+    transform: translateY(-4px);
+    background: var(--primary);
+  }
+
+  .phase__deliverable {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px dashed var(--hairline);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--on-surface-high);
+  }
+
+  @media (max-width: 900px) {
+    .process__diagram {
+      display: none;
+    }
+
+    .process__phases {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+  }
+</style>

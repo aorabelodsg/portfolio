@@ -1,0 +1,134 @@
+---
+// Home · 4 frentes de trabalho abaixo do "Sobre mim".
+// Bloco leve (só tom de fundo, sem linha/borda), texto curto e um destaque no rodapé:
+// um número (value + label) ou, sem número, uma lista curta de ferramentas (items).
+// Regra do portfolio: nada arredondado.
+interface Props {
+  icon: string;
+  title: string;
+  description: string;
+  value?: string;
+  label?: string;
+  items?: string[];
+}
+
+const { icon, title, description, value, label, items } = Astro.props;
+---
+
+<article class="service">
+  <span class="service__icon" aria-hidden="true">
+    <img src={`/icons/${icon}.svg`} alt="" width="28" height="28" />
+  </span>
+  <h3 class="service__title">{title.split('\n').map((line, i) => (i > 0 ? [<br />, line] : line))}</h3>
+  <p class="service__description">{description}</p>
+  <div class="service__highlight">
+    {
+      value ? (
+        <p class="service__value">
+          {value} <span>{label}</span>
+        </p>
+      ) : (
+        items && (
+          <ul class="service__items">
+            {items.map((i) => <li>{i}</li>)}
+          </ul>
+        )
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .service {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 28px 28px 24px;
+    background: color-mix(in srgb, var(--primary) 4%, var(--surface-1));
+  }
+
+  .service__icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 6px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+  }
+
+  .service__icon img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .service__title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 17px;
+    line-height: 1.3;
+    color: var(--on-surface-high);
+    min-height: 2.6em;
+  }
+
+  .service__description {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--on-surface-low);
+  }
+
+  /* Rodapé alinhado na base de todos os blocos */
+  .service__highlight {
+    margin-top: auto;
+    padding-top: 10px;
+  }
+
+  .service__value {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 30px;
+    line-height: 1;
+    color: var(--primary);
+  }
+
+  .service__value span {
+    font-family: var(--font-body, inherit);
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--on-surface-medium);
+  }
+
+  .service__items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .service__items li {
+    padding: 3px 10px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--on-surface-high);
+  }
+
+  @media (max-width: 640px) {
+    .service {
+      align-items: center;
+      text-align: center;
+    }
+
+    .service__value {
+      align-items: center;
+    }
+
+    .service__items {
+      justify-content: center;
+    }
+  }
+</style>

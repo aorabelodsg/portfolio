@@ -1,0 +1,119 @@
+---
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import { getLang, useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Versões da página em outros idiomas (para hreflang). */
+  alternates?: Partial<Record<Lang, string>>;
+  /** Prévia de compartilhamento (LinkedIn, WhatsApp etc.). Sem estes campos, vale a imagem da home. */
+  og?: {
+    /** caminho no site, ex.: '/og/og-adgain.jpg' */
+    image?: string;
+    imageAlt?: string;
+    imageWidth?: number;
+    imageHeight?: number;
+    /** frase de prévia; sem ela, usa a description */
+    description?: string;
+    type?: 'website' | 'article';
+  };
+}
+
+const lang = getLang(Astro.url);
+const t = useTranslations(lang);
+const { title, description = t('meta.description'), alternates, og = {} } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+// Imagem de compartilhamento: a página pode trazer a sua (ex.: capa do case); senão, vale a da home,
+// no estilo do hero: public/og/og-<idioma>.jpg (1200x630). URLs sempre absolutas.
+const ogImage = new URL(og.image ?? `/og/og-${lang}.jpg`, Astro.site);
+const ogAlt = og.imageAlt ?? 'Allan Rabelo, Senior Product Designer';
+const ogWidth = og.image ? og.imageWidth ?? 1200 : 1200;
+const ogHeight = og.image ? og.imageHeight ?? 627 : 630;
+const ogDescription = og.description ?? description;
+---
+
+<!doctype html>
+<html lang={lang === 'en' ? 'en' : 'pt-BR'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {alternates?.pt && <link rel="alternate" hreflang="pt-BR" href={new URL(alternates.pt, Astro.site)} />}
+    {alternates?.en && <link rel="alternate" hreflang="en" href={new URL(alternates.en, Astro.site)} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={ogDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'pt_BR'} />
+    <meta property="og:type" content={og.type ?? 'website'} />
+    <meta property="og:site_name" content="Allan Rabelo" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content={String(ogWidth)} />
+    <meta property="og:image:height" content={String(ogHeight)} />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    />
+    {import.meta.env.DEV && <script is:inline src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>}
+    {
+      /* Analytics (só no build de produção):
+         - Umami: visitas, origens/UTMs e os eventos de clique abaixo. Sem cookies. Painel: cloud.umami.is
+           data-domains: ignora acessos fora do domínio oficial (ex.: `astro preview` local).
+         - Microsoft Clarity: mapas de calor e gravações de sessão. Painel: clarity.microsoft.com */
+      import.meta.env.PROD && (
+        <>
+          <script
+            is:inline
+            defer
+            src="https://cloud.umami.is/script.js"
+            data-website-id="ec34cc0a-d5d9-49e0-88a5-13e20fedfab7"
+            data-domains="allanrabelo.com.br,www.allanrabelo.com.br"
+          ></script>
+          <script is:inline>
+            (function(c,l,a,r,i,t,y){
+              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+            })(window, document, "clarity", "script", "znf1v8xi02");
+          </script>
+          <script is:inline>
+            // Eventos de clique: um único ouvinte classifica o link pelo destino, sem marcar botão por botão.
+            // Cada evento leva { local } (hero, contato, rodapé, nav...) para saber DE ONDE veio o clique.
+            document.addEventListener('click', function (e) {
+              var a = e.target.closest && e.target.closest('a[href]');
+              if (!a) return;
+              var href = a.getAttribute('href') || '';
+              var name = null;
+              if (href.indexOf('mailto:') === 0) name = 'contato-email';
+              else if (href.indexOf('wa.me') > -1) name = 'contato-whatsapp';
+              else if (href.indexOf('linkedin.com') > -1) name = 'linkedin';
+              else if (href.indexOf('instagram.com') > -1) name = 'instagram';
+              else if (/\.pdf($|\?)/i.test(href)) name = 'download-cv';
+              else if (a.classList.contains('lang__option')) name = 'trocar-idioma';
+              else if (/\/cases\/[^/]+/.test(href)) name = 'abrir-case';
+              else if (/\/curriculo\/?$/.test(href)) name = 'abrir-curriculo';
+              if (!name) return;
+              var box = a.closest('footer, nav, header, section[id], section');
+              var local = box ? (box.id || box.tagName.toLowerCase()) : 'pagina';
+              var data = { local: local, destino: href.split('?')[0] };
+              if (window.umami) window.umami.track(name, data);
+              if (window.clarity) window.clarity('event', name);
+            });
+          </script>
+        </>
+      )
+    }
+  </head>
+  <body>
+    <slot />
+    <Footer />
+  </body>
+</html>

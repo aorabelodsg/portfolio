@@ -1,0 +1,101 @@
+---
+// Figma: "Signle Portfolio" — card de case na home, alternando o lado da imagem
+import CaseCover from './CaseCover.astro';
+import type { CollectionEntry } from 'astro:content';
+import Button from './Button.astro';
+import { getLang, useTranslations } from '../i18n';
+
+interface Props {
+  /** entrada do idioma da página: 'cases' (PT) ou 'casesEn' (EN) */
+  entry: CollectionEntry<'cases'> | CollectionEntry<'casesEn'>;
+  index: number;
+}
+
+const { entry, index } = Astro.props;
+const lang = getLang(Astro.url);
+const t = useTranslations(lang);
+const { cover, coverDevice, draft } = entry.data;
+const text = entry.data;
+// o case em inglês tem página própria em /en/cases/; sem en.md, a home EN mostra e linka o PT
+const href = entry.collection === 'casesEn' ? `/en/cases/${entry.id}/` : `/cases/${entry.id}/`;
+const reverse = index % 2 === 1;
+// Moldura igual à da foto do currículo (contorno deslocado + quadrado na cor primária);
+// a posição do quadrado e o lado do contorno mudam a cada case, criando movimento na lista.
+const variant = index % 3;
+---
+
+<article class:list={['case-row', { 'case-row--reverse': reverse }]}>
+  <CaseCover class="case-row__frame" cover={cover} coverDevice={coverDevice} alt={text.coverAlt} variant={variant} />
+  <div class="case-row__text">
+    <p class="number">{String(index + 1).padStart(2, '0')}</p>
+    <h3 class="case-row__title">{text.title}</h3>
+    <p class="case-row__summary">{text.summary}</p>
+    <div class="case-row__action">
+      {
+        draft ? (
+          <Button kind="stroke" icon="plus-square" disabled>{t('btn.soon')}</Button>
+        ) : (
+          <Button kind="stroke" icon="plus-square" href={href}>{t('btn.details')}</Button>
+        )
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .case-row {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    align-items: center;
+    gap: 64px;
+  }
+
+  .case-row--reverse {
+    grid-template-columns: 5fr 7fr;
+  }
+
+  .case-row--reverse :global(.case-row__frame) {
+    order: 2;
+  }
+
+  .case-row__text {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .case-row__title {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(18px, 1.7vw, 22px);
+    line-height: 1.35;
+    color: var(--on-surface-high);
+  }
+
+  .case-row__summary {
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--on-surface-medium);
+  }
+
+  .case-row__action {
+    margin-top: 16px;
+  }
+
+  @media (max-width: 900px) {
+    .case-row,
+    .case-row--reverse {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .case-row--reverse :global(.case-row__frame) {
+      order: 0;
+    }
+
+    .case-row__text {
+      align-items: center;
+      text-align: center;
+    }
+  }
+</style>

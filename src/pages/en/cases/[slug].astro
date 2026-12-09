@@ -1,0 +1,18 @@
+---
+// Case em inglês: /en/cases/<slug>/ (conteúdo em content/cases/<slug>/en.md)
+import { getCollection, type CollectionEntry } from 'astro:content';
+import CasePage from '../../../components/CasePage.astro';
+
+export async function getStaticPaths() {
+  const cases = await getCollection('casesEn', ({ data }) => !data.draft && data.hero);
+  return cases.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: CollectionEntry<'casesEn'>;
+}
+
+const { entry } = Astro.props;
+---
+
+<CasePage entry={entry} />

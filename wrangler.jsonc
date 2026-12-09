@@ -1,0 +1,18 @@
+// Publicação na Cloudflare (Workers com arquivos estáticos, plano gratuito).
+// Para publicar: npm run build && npx wrangler deploy
+{
+  "name": "allanrabelo",
+  "compatibility_date": "2026-11-27",
+  "assets": {
+    // saída do `astro build`
+    "directory": "./dist",
+    // endereços inexistentes mostram dist/404.html (com status 404)
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  // domínio próprio: a Cloudflare cria o DNS e o certificado HTTPS
+  "routes": [
+    { "pattern": "allanrabelo.com.br", "custom_domain": true },
+    { "pattern": "www.allanrabelo.com.br", "custom_domain": true }
+  ]
+}
